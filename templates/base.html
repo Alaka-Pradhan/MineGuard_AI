@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineGuard AI - Intelligent Mining Safety</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Theme Toggle Script -->
+    <script>
+        document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('theme') || 'light');
+    </script>
+</head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span class="fw-bold">MineGuard AI</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" id="new-assessment-tab">
+                            <i class="bi bi-plus-circle me-1"></i> New Assessment
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="history-tab">
+                            <i class="bi bi-clock-history me-1"></i> History
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="analytics-tab">
+                            <i class="bi bi-graph-up me-1"></i> Analytics
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <div class="form-check form-switch me-3">
+                        <input class="form-check-input" type="checkbox" id="darkModeToggle" role="switch">
+                        <label class="form-check-label text-white" for="darkModeToggle">
+                            <i class="bi bi-moon-stars"></i>
+                        </label>
+                    </div>
+                    <span class="badge bg-light text-dark d-flex align-items-center">
+                        <span class="me-2">Status:</span>
+                        <span id="model-status" class="badge bg-success">Ready</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid py-4">
+        <!-- Status Alerts -->
+        <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 11">
+            <div id="statusToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="toast-header">
+                    <strong class="me-auto">Notification</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+                <div class="toast-body" id="toast-message"></div>
+            </div>
+        </div>
+
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page" id="current-page">Dashboard</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                <!-- Risk Visualization Card -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <i class="bi bi-graph-up"></i> Risk Assessment
+                    </div>
+                    <div class="card-body">
+                        <div id="risk-visualization" class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Submit a new assessment to see results</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature Importance -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-dark">
+                        <i class="bi bi-bar-chart-line"></i> Feature Importance
+                    </div>
+                    <div class="card-body">
+                        <div id="feature-importance" class="text-center py-5">
+                            <p>Feature importance will be displayed here after assessment</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Input Form -->
+                <div class="card mb-4" id="input-form-card">
+                    <div class="card-header bg-primary text-white">
+                        <i class="bi bi-input-cursor"></i> Input Parameters
+                    </div>
+                    <div class="card-body">
+                        <form id="assessment-form">
+                            <div class="mb-3">
+                                <label for="rainfall" class="form-label">Rainfall (mm/24h)</label>
+                                <input type="number" class="form-control" id="rainfall" step="0.1" value="0">
+                            </div>
+                            <div class="mb-3">
+                                <label for="vibration" class="form-label">Vibration (mm/s)</label>
+                                <input type="number" class="form-control" id="vibration" step="0.01" value="0">
+                            </div>
+                            <div class="mb-3">
+                                <label for="slope" class="form-label">Slope Angle (deg)</label>
+                                <input type="number" class="form-control" id="slope" step="0.1" value="30">
+                            </div>
+                            <div class="mb-3">
+                                <label for="crack-length" class="form-label">Crack Length (m)</label>
+                                <input type="number" class="form-control" id="crack-length" step="0.01" value="0">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="latitude" class="form-label">Latitude</label>
+                                        <input type="number" class="form-control" id="latitude" step="0.000001" value="21.2514" required>
+                                        <div class="form-text">Example: 21.2514</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="longitude" class="form-label">Longitude</label>
+                                        <input type="number" class="form-control" id="longitude" step="0.000001" value="81.6296" required>
+                                        <div class="form-text">Example: 81.6296</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="crack-width" class="form-label">Crack Width (cm)</label>
+                                <input type="number" class="form-control" id="crack-width" step="0.01" value="0">
+                            </div>
+                            <div class="mb-3">
+                                <label for="rock-type" class="form-label">Rock Type</label>
+                                <select class="form-select" id="rock-type">
+                                    <option value="sandstone">Sandstone</option>
+                                    <option value="limestone">Limestone</option>
+                                    <option value="granite">Granite</option>
+                                    <option value="shale">Shale</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100" id="assess-btn">
+                                <i class="bi bi-shield-check"></i> Assess Risk
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-dark">
+                        <i class="bi bi-speedometer2"></i> Quick Stats
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <h5 class="mb-0" id="total-assessments">0</h5>
+                                <small class="text-muted">Total</small>
+                            </div>
+                            <div class="col-4">
+                                <h5 class="mb-0 text-success" id="low-risk-count">0</h5>
+                                <small class="text-muted">Low Risk</small>
+                            </div>
+                            <div class="col-4">
+                                <h5 class="mb-0 text-warning" id="med-risk-count">0</h5>
+                                <small class="text-muted">Medium Risk</small>
+                            </div>
+                            <div class="col-4">
+                                <h5 class="mb-0 text-danger" id="high-risk-count">0</h5>
+                                <small class="text-muted">High Risk</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>MineGuard AI</h5>
+                    <p class="text-muted">Intelligent mining safety monitoring system</p>
+                </div>
+                <div class="col-md-3">
+                    <h6>Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-decoration-none text-muted">Documentation</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">API Reference</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Support</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6>Connect</h6>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-white"><i class="bi bi-github"></i></a>
+                        <a href="#" class="text-white"><i class="bi bi-twitter"></i></a>
+                        <a href="#" class="text-white"><i class="bi bi-linkedin"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center text-muted">
+                <small>© 2023 RockGuard. All rights reserved.</small>
+            </div>
+        </div>
+    </footer>
+
+    <!-- History Modal -->
+    <div class="modal fade" id="historyModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Assessment History</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Risk Level</th>
+                                    <th>Probability</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-body">
+                                <!-- History items will be added here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block title %}MineGuard AI Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Dashboard Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">MineGuard AI</h1>
+            <p class="text-muted mb-0">Intelligent mining safety monitoring system</p>
+        </div>
+        <div class="d-flex gap-2
+            <button class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Export Report">
+                <i class="bi bi-download me-1"></i> Export
+            </button>
+            <button class="btn btn-primary" id="new-assessment-btn">
+                <i class="bi bi-plus-lg me-1"></i> New Assessment
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-muted mb-1">Total Assessments</h6>
+                            <h2 class="mb-0" id="total-assessments">0</h2>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
+                            <i class="bi bi-clipboard-data text-primary" style="font-size: 1.5rem;"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <span class="text-success"><i class="bi bi-arrow-up"></i> 12% from last month</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-muted mb-1">High Risk</h6>
+                            <h2 class="mb-0 text-danger" id="high-risk-count">0</h2>
+                        </div>
+                        <div class="bg-danger bg-opacity-10 p-3 rounded-circle">
+                            <i class="bi bi-exclamation-triangle text-danger" style="font-size: 1.5rem;"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <span class="text-danger"><i class="bi bi-arrow-up"></i> 3 new this week</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-muted mb-1">Medium Risk</h6>
+                            <h2 class="mb-0 text-warning" id="med-risk-count">0</h2>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 p-3 rounded-circle">
+                            <i class="bi bi-exclamation-circle text-warning" style="font-size: 1.5rem;"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <span class="text-muted">No change from last week</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-muted mb-1">Low Risk</h6>
+                            <h2 class="mb-0 text-success" id="low-risk-count">0</h2>
+                        </div>
+                        <div class="bg-success bg-opacity-10 p-3 rounded-circle">
+                            <i class="bi bi-check-circle text-success" style="font-size: 1.5rem;"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <span class="text-success"><i class="bi bi-arrow-up"></i> 8% from last month</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row g-4">
+        <!-- Risk Assessment Card -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Risk Assessment Results</h5>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="timeRangeDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                Last 30 Days
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="timeRangeDropdown">
+                                <li><a class="dropdown-item" href="#">Last 7 Days</a></li>
+                                <li><a class="dropdown-item" href="#">Last 30 Days</a></li>
+                                <li><a class="dropdown-item" href="#">Last 90 Days</a></li>
+                                <li><a class="dropdown-item" href="#">This Year</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="risk-visualization" style="min-height: 300px;">
+                        <div class="d-flex justify-content-center align-items-center" style="height: 300px;">
+                            <div class="text-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-3 text-muted">Submit a new assessment to see results</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions & Alerts -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0"><i class="bi bi-lightning-charge me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary text-start" id="new-quick-assessment">
+                            <i class="bi bi-plus-circle me-2"></i> New Quick Assessment
+                        </button>
+                        <button class="btn btn-outline-secondary text-start" id="import-data">
+                            <i class="bi bi-upload me-2"></i> Import Data
+                        </button>
+                        <button class="btn btn-outline-secondary text-start" id="generate-report">
+                            <i class="bi bi-file-earmark-text me-2"></i> Generate Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Alerts -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-bell me-2"></i>Recent Alerts</h5>
+                        <span class="badge bg-danger">3 New</span>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <a href="#" class="list-group-item list-group-item-action border-0 py-3">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">High Risk Detected</h6>
+                                <small class="text-muted">2 min ago</small>
+                            </div>
+                            <p class="mb-1">Location: Site A, Slope 3</p>
+                            <small class="text-danger">Immediate attention required</small>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action border-0 py-3">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">System Update</h6>
+                                <small class="text-muted">1 hour ago</small>
+                            </div>
+                            <p class="mb-1">New model version 2.3.1 deployed</p>
+                            <small class="text-muted">View changelog</small>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action border-0 py-3">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">Maintenance Reminder</h6>
+                                <small class="text-muted">5 hours ago</small>
+                            </div>
+                            <p class="mb-1">Scheduled maintenance tonight at 11 PM</p>
+                            <small class="text-muted">1 hour downtime expected</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature Importance & Recent Activity -->
+    <div class="row g-4 mt-4">
+        <!-- Feature Importance -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart-line me-2"></i>Feature Importance</h5>
+                </div>
+                <div class="card-body">
+                    <div id="feature-importance" style="min-height: 300px;">
+                        <div class="d-flex justify-content-center align-items-center" style="height: 300px;">
+                            <div class="text-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-3 text-muted">Feature importance will be displayed here after assessment</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-activity me-2"></i>Recent Activity</h5>
+                        <button class="btn btn-sm btn-link text-decoration-none">View All</button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item border-0 py-3">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-primary bg-opacity-10 p-2 rounded-circle">
+                                        <i class="bi bi-person-check text-primary"></i>
+                                    </div>
+                                </div>
+                                <div class="ms-3">
+                                    <p class="mb-1"><strong>Admin</strong> created a new assessment</p>
+                                    <small class="text-muted">5 minutes ago</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="list-group-item border-0 py-3">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-warning bg-opacity-10 p-2 rounded-circle">
+                                        <i class="bi bi-exclamation-triangle text-warning"></i>
+                                    </div>
+                                </div>
+                                <div class="ms-3">
+                                    <p class="mb-1"><strong>System</strong> detected medium risk at Site B</p>
+                                    <small class="text-muted">2 hours ago</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="list-group-item border-0 py-3">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-info bg-opacity-10 p-2 rounded-circle">
+                                        <i class="bi bi-cloud-arrow-up text-info"></i>
+                                    </div>
+                                </div>
+                                <div class="ms-3">
+                                    <p class="mb-1"><strong>Data Import</strong> completed successfully</p>
+                                    <small class="text-muted">Yesterday, 3:45 PM</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Update last updated time
+    document.addEventListener('DOMContentLoaded', function() {
+        const now = new Date();
+        document.getElementById('last-updated').textContent = now.toLocaleString();
+    });
+</script>
+{% endblock %}
